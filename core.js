@@ -11,16 +11,16 @@ const fmt=(s,o={weekday:'short',month:'short',day:'numeric'})=>dt(s).toLocaleDat
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.]/g,''));return isFinite(n)?Math.round(n*100)/100:0};
 const cash=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 
-const COLL=['tasks','habits','goals','projects','txns','workouts','days'];
+const COLL=['tasks','habits','goals','projects','txns','workouts','days','deposits','dreams'];
 const motto=()=>{const d=new Date();return'Conquering '+(d.getFullYear()+(d.getMonth()===11?1:0))};
-const blank=()=>({core:{ready:false,name:'',motto:motto(),quote:'Do the hard thing first. The rest gets lighter.',look:'midnight',banner:'desk',areas:[],hide:{},gymGoal:4},...Object.fromEntries(COLL.map(c=>[c,{}]))});
+const blank=()=>({core:{ready:false,name:'',motto:motto(),quote:'Do the hard thing first. The rest gets lighter.',look:'midnight',banner:'planner+sandiego+money',areas:[],hide:{},gymGoal:4},...Object.fromEntries(COLL.map(c=>[c,{}]))});
 const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
   if(o.core&&typeof o.core==='object')Object.assign(b.core,o.core);
   if(!Array.isArray(b.core.areas))b.core.areas=[];if(!b.core.hide||typeof b.core.hide!=='object')b.core.hide={};
   for(const c of COLL)if(o[c]&&typeof o[c]==='object')for(const[k,v]of Object.entries(o[c]))if(v&&typeof v==='object'){
     if(c==='projects'&&!Array.isArray(v.steps))v.steps=[];if(c==='habits'&&!Array.isArray(v.days))v.days=[0,1,2,3,4,5,6];
     if(c==='tasks'&&!['High','Medium','Low'].includes(v.pri))v.pri='Medium';
-    if((c==='tasks'||c==='txns'||c==='workouts')&&!/^\d{4}-\d\d-\d\d$/.test(v.date))v.date=today();
+    if((c==='tasks'||c==='txns'||c==='workouts'||c==='deposits')&&!/^\d{4}-\d\d-\d\d$/.test(v.date))v.date=today();
     b[c][k]=v}
   return b};
 const list=c=>Object.entries(S[c]).map(([id,v])=>({id,...v})).sort((a,b)=>(a.at||0)-(b.at||0));
@@ -55,11 +55,11 @@ async function connect(done){let ended=false;const end=()=>{if(!ended){ended=tru
       if(!demo)saveLocal();flush();if(ended)redraw(true);end()},()=>end());
   }catch{end()}}
 let mine=null;
+const dreamPhoto=id=>{try{return localStorage.getItem('conquer.gp.'+id)}catch{return null}};
+async function shrink(file,max){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.8)}catch{return null}finally{URL.revokeObjectURL(u)}}
 // A person's own banner photo stays on their device; it is never uploaded.
 const PKEY='conquer.photo';let photo=null;try{photo=localStorage.getItem(PKEY)}catch{}
-async function setPhoto(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
-  const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
-  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const d=cv.toDataURL('image/jpeg',.82);photo=d;try{localStorage.setItem(PKEY,d);return'saved'}catch{return'unsaved'}}catch{return'bad'}finally{URL.revokeObjectURL(u)}}
+async function setPhoto(file){const d=await shrink(file,1400);if(!d)return'bad';photo=d;try{localStorage.setItem(PKEY,d);return'saved'}catch{return'unsaved'}}
 
 // Priority: what happens if it slips + how soon + whether it is one of your main areas + words in the title.
 const AREAS=['Work','Gym','School','Money','Home','Personal'];
@@ -75,6 +75,14 @@ function rank(t){const im=+t.impact,why=[];let s=[0,20,40][im]??20;
   return{pri:s>=70?'High':s>=50?'Medium':'Low',why:why.join(', ')}}
 const W={High:3,Medium:2,Low:1};
 const tasksOn=d=>list('tasks').filter(t=>t.date===d).sort((a,b)=>W[b.pri]-W[a.pri]||(a.at||0)-(b.at||0));
+// Money goals: a starting amount plus every deposit, so the total always matches the history.
+const depsOf=id=>list('deposits').filter(d=>d.goal===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
+const sumOf=l=>Math.round(l.reduce((a,d)=>a+(+d.amt||0),0)*100)/100;
+const total=g=>Math.round(((+g.saved||0)+sumOf(depsOf(g.id)))*100)/100;
+const inWeek=(id,d)=>{const w=weekOf(d);return sumOf(depsOf(id).filter(x=>x.date>=w[0]&&x.date<=w[6]))};
+function pace(g){const left=(+g.target||0)-total(g);if(!g.target||left<=0)return null;const from=addD(today(),-27),l=depsOf(g.id).filter(d=>d.date>=from),first=l.length?l[l.length-1].date:null;
+  const wks=first?Math.max(1,Math.ceil((dt(today())-dt(first))/6048e5+.01)):1,rate=l.length?sumOf(l)/wks:+g.weekly||0;if(rate<=0)return null;
+  const n=Math.ceil(left/rate);return n>1040?null:{rate:Math.round(rate),date:addD(today(),n*7),weeks:n}}
 const did=(h,d)=>!!S.days[d]?.h?.[h];
 const letter=p=>p>=97?'A+':p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
 // Tasks are 70% of the day (High 3, Medium 2, Low 1); habits planned for that day are 30%.
@@ -94,7 +102,8 @@ function sample(){const s=blank(),t=today(),w=weekOf(t);Object.assign(s.core,{re
   const hs=[['Drink water',.9],['Work out',.6],['Read 10 pages',.7],['Sleep 7+ hours',.75]].map(([name,p])=>{add('habits',{name,days:[0,1,2,3,4,5,6],start:addD(t,-40)});return['s'+n,p]});
   for(let i=1;i<30;i++){const h={};hs.forEach(([id,p],j)=>{if((i*37+j*53)%100<p*100)h[id]=1});s.days[addD(t,-i)]={h}}
   s.days[t]={h:{[hs[0][0]]:1}};
-  add('goals',{name:'Emergency fund',target:3000,saved:1350});add('goals',{name:'Weekend trip',target:900,saved:640});
+  add('goals',{name:'Savings',target:5000,saved:1350,weekly:250});const sv='s'+n;[250,180,300,250,220].forEach((x,i)=>add('deposits',{goal:sv,amt:x,date:addD(t,-7*(i+1))}));add('goals',{name:'Dream car',target:18000,saved:4200,weekly:150});const cr='s'+n;add('deposits',{goal:cr,amt:150,date:addD(t,-6)});
+  const oct=(+t.slice(0,4)+(t.slice(5,7)>'09'?1:0))+'-10-10';add('dreams',{name:'Hike Yosemite',date:oct,pic:'yosemite',why:'Four days off the grid'});add('dreams',{name:'Dream car',pic:'car',goal:cr});add('dreams',{name:'San Diego trip',date:addD(t,130),pic:'sandiego'});
   add('projects',{name:'Launch side business',steps:[{id:'a',t:'Pick a name',done:true},{id:'b',t:'Build one-page site'},{id:'c',t:'Get three customers'}]});
   add('txns',{type:'in',amt:3200,cat:'Pay',date:t.slice(0,8)+'01'});add('txns',{type:'out',amt:1150,cat:'Rent',date:t.slice(0,8)+'01'});add('txns',{type:'out',amt:240,cat:'Food',date:t});
   add('workouts',{name:'Upper body',min:55,date:addD(t,-1)});add('workouts',{name:'Run',min:30,date:addD(t,-3)});return s}
