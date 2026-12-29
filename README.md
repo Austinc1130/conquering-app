@@ -7,6 +7,6 @@ Plain HTML, CSS and JavaScript with no build step. It installs to a phone's home
 - `core.js`: saving, priority ranking and grading
 - `app.js`: screens, setup questions and dialogs
 - `style.css`: layout and colour looks
-- `banners/`: goal photos (AI-generated and 3D-rendered)
+- `banners/`: photos for the dashboard and goals
 - `verses.js`: daily verses. Scripture quotations taken from The Holy Bible, New International Version® NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.
 - `sw.js`: offline support

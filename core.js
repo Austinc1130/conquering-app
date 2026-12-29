@@ -13,7 +13,7 @@ const cash=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{maximumFr
 
 const COLL=['tasks','habits','goals','projects','txns','workouts','days','deposits','dreams'];
 const motto=()=>{const d=new Date();return'Conquering '+(d.getFullYear()+(d.getMonth()===11?1:0))};
-const blank=()=>({core:{ready:false,name:'',motto:motto(),quote:'Do the hard thing first. The rest gets lighter.',look:'midnight',banner:'planner+sandiego+money',areas:[],hide:{},gymGoal:4},...Object.fromEntries(COLL.map(c=>[c,{}]))});
+const blank=()=>({core:{ready:false,name:'',motto:motto(),quote:'Do the hard thing first. The rest gets lighter.',look:'midnight',banner:'carry+run+estate+jet',areas:[],hide:{},gymGoal:4},...Object.fromEntries(COLL.map(c=>[c,{}]))});
 const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
   if(o.core&&typeof o.core==='object')Object.assign(b.core,o.core);
   if(!Array.isArray(b.core.areas))b.core.areas=[];if(!b.core.hide||typeof b.core.hide!=='object')b.core.hide={};
