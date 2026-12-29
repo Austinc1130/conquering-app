@@ -13,7 +13,7 @@ const cash=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{maximumFr
 
 const COLL=['tasks','habits','goals','projects','txns','workouts','days'];
 const motto=()=>{const d=new Date();return'Conquering '+(d.getFullYear()+(d.getMonth()===11?1:0))};
-const blank=()=>({core:{ready:false,name:'',motto:motto(),quote:'Do the hard thing first. The rest gets lighter.',look:'midnight',areas:[],hide:{},gymGoal:4},...Object.fromEntries(COLL.map(c=>[c,{}]))});
+const blank=()=>({core:{ready:false,name:'',motto:motto(),quote:'Do the hard thing first. The rest gets lighter.',look:'midnight',banner:'desk',areas:[],hide:{},gymGoal:4},...Object.fromEntries(COLL.map(c=>[c,{}]))});
 const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
   if(o.core&&typeof o.core==='object')Object.assign(b.core,o.core);
   if(!Array.isArray(b.core.areas))b.core.areas=[];if(!b.core.hide||typeof b.core.hide!=='object')b.core.hide={};
@@ -55,6 +55,11 @@ async function connect(done){let ended=false;const end=()=>{if(!ended){ended=tru
       if(!demo)saveLocal();flush();if(ended)redraw(true);end()},()=>end());
   }catch{end()}}
 let mine=null;
+// A person's own banner photo stays on their device; it is never uploaded.
+const PKEY='conquer.photo';let photo=null;try{photo=localStorage.getItem(PKEY)}catch{}
+async function setPhoto(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
+  const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const d=cv.toDataURL('image/jpeg',.82);photo=d;try{localStorage.setItem(PKEY,d);return'saved'}catch{return'unsaved'}}catch{return'bad'}finally{URL.revokeObjectURL(u)}}
 
 // Priority: what happens if it slips + how soon + whether it is one of your main areas + words in the title.
 const AREAS=['Work','Gym','School','Money','Home','Personal'];

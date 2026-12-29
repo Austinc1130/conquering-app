@@ -7,4 +7,5 @@ Plain HTML, CSS and JavaScript with no build step. It installs to a phone's home
 - `core.js`: saving, priority ranking and grading
 - `app.js`: screens, setup questions and dialogs
 - `style.css`: layout and colour looks
+- `banners/`: banner photos (AI-generated)
 - `sw.js`: offline support
