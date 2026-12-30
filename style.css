@@ -181,3 +181,10 @@ dialog::backdrop{background:rgba(0,0,0,.65)}dialog h2{font-size:24px;margin-bott
 @media(max-width:350px){.otabs,.gal{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}.otabs button{font-size:13.5px}}
 .bans>*{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 @media(min-width:761px){#setup .pic{overflow:visible}#setup .pic .strip{position:sticky;top:0;height:100vh}}
+
+.gal>.up{position:relative;display:grid;place-content:center;justify-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:14px;font-size:14px;font-weight:600;color:var(--acc);cursor:pointer;aspect-ratio:2/3;max-height:400px;text-align:center}.gal .up input,.bans .up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.gal .up:focus-within,.bans .up:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.gal.many{display:flex;overflow-x:auto;max-width:none;scroll-snap-type:x proximity;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--on) transparent}.gal.many button{flex:0 0 calc((100% - 44px)/4.2);scroll-snap-align:start}
+@media(min-width:761px){.gal:not(.none)>.up{display:none}}
+@media(max-width:760px){.gal,.gal.many{padding-bottom:0;scrollbar-width:none}.gal.many button{flex-basis:44%}.gal>.up{flex:0 0 44%;aspect-ratio:3/4}.gal.none>.up{flex-basis:100%;aspect-ratio:5/2}}
+.ph{cursor:default!important;padding:0!important;border:0!important}.ph span{margin:0!important}.ph .px{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center}.px i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(6,10,18,.84);color:#fff}.px svg{width:15px;height:15px}
+.bans .up{position:relative}.pmsg{min-height:44px;display:flex;align-items:center;gap:10px}.pmsg:empty{min-height:0}

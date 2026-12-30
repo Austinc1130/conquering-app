@@ -55,11 +55,22 @@ async function connect(done){let ended=false;const end=()=>{if(!ended){ended=tru
       if(!demo)saveLocal();flush();if(ended)redraw(true);end()},()=>end());
   }catch{end()}}
 let mine=null;
-const dreamPhoto=id=>{try{return localStorage.getItem('conquer.gp.'+id)}catch{return null}};
-async function shrink(file,max){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.8)}catch{return null}finally{URL.revokeObjectURL(u)}}
-// A person's own banner photo stays on their device; it is never uploaded.
-const PKEY='conquer.photo';let photo=null;try{photo=localStorage.getItem(PKEY)}catch{}
-async function setPhoto(file){const d=await shrink(file,1400);if(!d)return'bad';photo=d;try{localStorage.setItem(PKEY,d);return'saved'}catch{return'unsaved'}}
+async function shrink(file,max){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.8))}catch{return null}finally{URL.revokeObjectURL(u)}}
+// Photos a person adds stay on their device and are never uploaded. IndexedDB holds them, because localStorage stops at about 5 MB.
+// Keys: 'own' and 'u-…' are dashboard photos, 'gp.<goal id>' is a long-term goal's photo.
+const PH=new Map(),PK=/^(own|u-\w+|gp\.[\w-]+)$/;let pdb=null;
+const phHold=(k,blob)=>{const o=PH.get(k);if(o)URL.revokeObjectURL(o.url);PH.set(k,{blob,url:URL.createObjectURL(blob)})};
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
+const fromData=d=>{const m=/^data:(image\/(?:jpeg|png|webp));base64,([\w+/=]+)$/.exec(d||'');if(!m)return null;try{const s=atob(m[2]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m[1]})}catch{return null}};
+const phTx=(mode,fn)=>new Promise(res=>{try{const t=pdb.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>res({ok:true,v:q&&q.result});t.onerror=t.onabort=()=>res({ok:false})}catch{res({ok:false})}});
+async function putPhoto(k,blob){phHold(k,blob);if(pdb){const b=await blob.arrayBuffer();return(await phTx('readwrite',o=>o.put({b,t:blob.type},k))).ok}
+  try{localStorage.setItem('conquer.ph.'+k,await toData(blob));return true}catch{return false}}
+async function dropPhoto(k){const o=PH.get(k);if(o){PH.delete(k);setTimeout(()=>URL.revokeObjectURL(o.url),2000)}if(pdb)await phTx('readwrite',s=>s.delete(k));try{localStorage.removeItem('conquer.ph.'+k)}catch{}}
+async function loadPhotos(){pdb=await new Promise(r=>{const t=setTimeout(()=>r(null),3000);try{const q=indexedDB.open('conquer-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{clearTimeout(t);r(q.result)};q.onerror=q.onblocked=()=>{clearTimeout(t);r(null)}}catch{clearTimeout(t);r(null)}});
+  if(pdb){const ks=(await phTx('readonly',o=>o.getAllKeys())).v||[],vs=(await phTx('readonly',o=>o.getAll())).v||[];ks.forEach((k,i)=>{if(vs[i]&&vs[i].b)phHold(k,new Blob([vs[i].b],{type:vs[i].t}))})}
+  // Earlier versions kept photos in localStorage: move them over, and only then free the old copy.
+  try{for(const lk of Object.keys(localStorage)){const k=lk==='conquer.photo'?'own':lk.startsWith('conquer.gp.')?'gp.'+lk.slice(11):lk.startsWith('conquer.ph.')?lk.slice(11):null;if(!k)continue;
+    if(!PH.has(k)){const b=fromData(localStorage.getItem(lk));if(!b)continue;if(!pdb){phHold(k,b);continue}if(!await putPhoto(k,b))continue}if(pdb)localStorage.removeItem(lk)}}catch{}}
 
 // Priority: what happens if it slips + how soon + whether it is one of your main areas + words in the title.
 const AREAS=['Work','Gym','School','Money','Home','Personal'];
