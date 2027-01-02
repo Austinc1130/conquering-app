@@ -122,3 +122,4 @@ dialog{margin:auto;border:1px solid var(--edge);background:var(--solid);color:va
 .in-o{text-align:center}.logo{font-size:30px}@media(max-width:700px){.logo{font-size:24px}}
 .kh{margin:-6px 0 12px}
 .ck1 .a-ch,.ck1 .br{display:none}@media(max-width:700px){.ck1 .bl{display:contents}.ck1 .bsl{order:-2;min-width:0}.ck1 .a-way{order:-1!important}}
+.way>div{height:236px}
