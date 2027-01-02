@@ -120,3 +120,5 @@ dialog{margin:auto;border:1px solid var(--edge);background:var(--solid);color:va
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media(max-width:700px){.hn i{display:none}.hn{padding:5px 8px 5px 0;height:100%}.hb{height:100%;min-height:50px}.tl b{font-size:22px}#sky .f1{left:88%;top:17%}#sky .f2{left:74%;top:20%;width:18px;height:18px}.dh{align-self:stretch}}
 .in-o{text-align:center}.logo{font-size:30px}@media(max-width:700px){.logo{font-size:24px}}
+.kh{margin:-6px 0 12px}
+.ck1 .a-ch,.ck1 .br{display:none}@media(max-width:700px){.ck1 .bl{display:contents}.ck1 .bsl{order:-2;min-width:0}.ck1 .a-way{order:-1!important}}
