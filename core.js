@@ -5,13 +5,14 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const addD=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
-const today=()=>iso(new Date());
+let fakeDay=null; // the year view's example runs on a day in June
+const today=()=>fakeDay||iso(new Date());
 const weekOf=s=>{const a=addD(s,-dt(s).getDay());return[0,1,2,3,4,5,6].map(i=>addD(a,i))};
 const fmt=(s,o={weekday:'short',month:'short',day:'numeric'})=>dt(s).toLocaleDateString('en-US',o);
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.]/g,''));return isFinite(n)?Math.round(n*100)/100:0};
 const cash=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 
-const COLL=['tasks','habits','goals','projects','txns','workouts','days','deposits','dreams'];
+const COLL=['tasks','habits','goals','projects','txns','workouts','days','deposits','dreams','logs','books','notes','dump','bal'];
 const motto=()=>{const d=new Date();return'Conquering '+(d.getFullYear()+(d.getMonth()===11?1:0))};
 const blank=()=>({core:{ready:false,name:'',motto:motto(),quote:'Do the hard thing first. The rest gets lighter.',look:'midnight',banner:'carry+run+estate+jet',areas:[],hide:{},gymGoal:4},...Object.fromEntries(COLL.map(c=>[c,{}]))});
 const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
